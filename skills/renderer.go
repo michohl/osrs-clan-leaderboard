@@ -12,6 +12,7 @@ import (
 
 	"github.com/golang/freetype"
 	"github.com/golang/freetype/truetype"
+	"github.com/michohl/osrs-clan-leaderboard/hiscores"
 	"github.com/michohl/osrs-clan-leaderboard/jet_schemas/model"
 	"github.com/michohl/osrs-clan-leaderboard/types"
 	"golang.org/x/image/font"
@@ -30,11 +31,12 @@ var AccountTypeShorthands = map[string]string{
 	"unranked_group_ironman": "Unranked GIM",
 	"group_ironman":          "GIM",
 	"hardcore_group_ironman": "HCGIM",
+	"hardcore_main":          "HCW",
 }
 
 // RenderSkillsPage takes the template image, font bytes, and user hiscores,
 // then returns a PNG encoded byte slice ready to be sent in a Discord message.
-func RenderSkillsPage(user model.Users, hiscores *types.Hiscores) ([]byte, error) {
+func RenderSkillsPage(user model.Users, hs *types.Hiscores) ([]byte, error) {
 	// Load template image
 	imgFile, err := os.Open(SKILLS_TEMPLATE_PATH)
 	if err != nil {
@@ -89,7 +91,7 @@ func RenderSkillsPage(user model.Users, hiscores *types.Hiscores) ([]byte, error
 
 	for cIdx, col := range columnSkills {
 		for rIdx, skillName := range col {
-			skill := hiscores.GetSkill(skillName)
+			skill := hs.GetSkill(skillName)
 			if skill == nil {
 				continue
 			}
@@ -121,11 +123,16 @@ func RenderSkillsPage(user model.Users, hiscores *types.Hiscores) ([]byte, error
 	imgWidth := bounds.Dx()
 	xCenter := imgWidth / 2
 
-	titleCard := fmt.Sprintf("%s (%s) - %s", user.OsrsUsername, AccountTypeShorthands[user.OsrsAccountType], time.Now().Format("01/02/2006"))
+	deathDenotion := ""
+	if isDead, _ := hiscores.IsDeadHardcore(user); isDead {
+		deathDenotion = " (DEAD) "
+	}
+
+	titleCard := fmt.Sprintf("%s (%s)%s- %s", user.OsrsUsername, AccountTypeShorthands[user.OsrsAccountType], deathDenotion, time.Now().Format("01/02/2006"))
 	// Centered in the top banner area
 	drawTextWithShadow(canvas, titleCard, xCenter-(measureTextWidth(fnt, titleCard, fontSize)/2), 20, fontSize, cYellow)
 
-	totalLevel := hiscores.GetSkill("Overall").Level
+	totalLevel := hs.GetSkill("Overall").Level
 	totalStr := fmt.Sprintf("%d", totalLevel)
 	// Centered in the bottom banner area
 	drawTextWithShadow(canvas, totalStr, 122, 282, fontSize, cYellow)

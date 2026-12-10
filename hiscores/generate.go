@@ -140,7 +140,12 @@ func FormatEmbeds(activity string, userHiscores map[model.Users]types.Hiscores, 
 
 		userField.Value += fmt.Sprintf(" %s", rankedUser.User.OsrsUsername)
 
-		accountTypeEmoji, ok := types.ApplicationEmojis[rankedUser.User.OsrsAccountType]
+		accountTypeEmojiName := rankedUser.User.OsrsAccountType
+		if isDead, _ := IsDeadHardcore(rankedUser.User); isDead {
+			accountTypeEmojiName = "skulled"
+		}
+
+		accountTypeEmoji, ok := types.ApplicationEmojis[accountTypeEmojiName]
 		if ok {
 			userField.Value += fmt.Sprintf(" <:%s>", accountTypeEmoji.APIName())
 		}
