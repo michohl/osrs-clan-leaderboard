@@ -42,13 +42,26 @@ func (h *Hiscores) GetActivity(name string) *ActivityHiscore {
 	return nil
 }
 
+type DeathDetails struct {
+	Timestamp           int    `json:"timeStamp"`
+	WorldID             int    `json:"worldID"`
+	Location            int    `json:"location"`
+	NPCKiller           int    `json:"npcKiller"`
+	PlayerKiller        int    `json:"playerKiller"`
+	DeathReason         int    `json:"deathReason"`
+	Language            string `json:"language"`
+	LocationDescription string `json:"locationDescription"`
+	DeathDescription    string `json:"deathDescription"`
+}
+
 // SkillHiscore is a representation for a "skilling" activity
 type SkillHiscore struct {
-	ID    int    `json:"id"`
-	Name  string `json:"name"`
-	Rank  int    `json:"rank"`
-	Level int    `json:"level"`
-	XP    int    `json:"xp"`
+	ID    int          `json:"id"`
+	Name  string       `json:"name"`
+	Rank  int          `json:"rank"`
+	Level int          `json:"level"`
+	XP    int          `json:"xp"`
+	Death DeathDetails `json:"death"`
 }
 
 // ActivityHiscore is a representation for a non-skilling activity

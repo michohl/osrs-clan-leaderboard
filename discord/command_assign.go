@@ -64,6 +64,10 @@ var AssignCommandInfo = discordgo.ApplicationCommand{
 					Name:  "Hardcore Group Ironman",
 					Value: "hardcore_group_ironman",
 				},
+				{
+					Name:  "Hardcore Main",
+					Value: "hardcore_main",
+				},
 			},
 		},
 	},

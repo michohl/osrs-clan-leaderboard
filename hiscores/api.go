@@ -20,6 +20,7 @@ var HiscoreModes = map[string]string{
 	"hardcore_ironman": "hiscore_oldschool_hardcore_ironman",
 	"ultimate_ironman": "hiscore_oldschool_ultimate",
 	"ironman":          "hiscore_oldschool_ironman",
+	"hardcore_main":    "hiscore_oldschool_hardcore_mains",
 	"main":             "hiscore_oldschool",
 
 	// Special game modes like leagues or deadman mode
@@ -202,4 +203,26 @@ func sortAccountTypes() []string {
 	slices.Sort(accountTypes)
 	return append(accountTypes, lowPriorityAccountTypes...)
 
+}
+
+// IsDeadHardcore looks to see if the users overall skill has the `death` keyword signifying
+// a hardcore death. If it has non-default values then the user is a dead hardcore and we return
+// the details of their death to the caller
+func IsDeadHardcore(user model.Users) (bool, types.DeathDetails) {
+
+	// Can't be a dead hardcore if you were never a hardcore
+	if !strings.Contains(user.OsrsAccountType, "hardcore") {
+		log.Printf("Skipping hardcore death detection for %s since their account type %s is not hardcore\n", user.OsrsUsername, user.OsrsAccountType)
+		return false, types.DeathDetails{}
+	}
+
+	hs, err := GetPlayerHiscores(user)
+	if err != nil {
+		log.Printf("Failed to check hiscores for hardcore death status: %s\n", err)
+		return false, types.DeathDetails{}
+	}
+
+	overall := hs.GetSkill("overall")
+
+	return overall.Death != types.DeathDetails{}, overall.Death
 }
